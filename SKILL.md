@@ -42,25 +42,30 @@ description: Generic, reusable Playwright + Google Chrome CLI for ANY user and A
    ```
 3. Check `reports/sync_report.json` for verified results and `reports/glints_cli.log` if any selector warning/error occurred.
 
-## Workflow 2: Search, Filter & Apply
-1. Search all configured `target_roles` in `profile.json`, deduplicate, filter by salary / region / `exclude_keywords`, and score against CV skills:
+## Workflow 2: Search, Filter & Apply (Hybrid CLI + Browser MCP)
+1. **Fast discovery via CLI** — Search all configured `target_roles` in `profile.json`, deduplicate, filter by salary / region / `exclude_keywords`, and score against CV skills:
    ```powershell
    node glints_cli.mjs search-all
    # Or single role / overrides:
    node glints_cli.mjs search --role "<Role>" --min-salary 5000000 --remote --hide-unknown-salary
    ```
    Outputs: `reports/shortlist.md`, `reports/shortlist.json`, `tracker.json`.
-2. View tracked jobs:
+2. **View tracked jobs:**
    ```powershell
    node glints_cli.mjs tracker
    node glints_cli.mjs tracker --status shortlisted
    ```
-3. Open a matched job in authenticated Chrome and trigger the official web Apply button (`button[data-testid="apply-start"]`):
-   ```powershell
-   node glints_cli.mjs open <jobId> --start-apply
-   ```
-   Stop and let the user review screening questions, handle any CAPTCHA, and submit manually.
-4. Update status:
+3. **Contextual apply via Browser MCP / Chrome subagent** (recommended because every company asks different screening questions in Glints' 5-step Apply wizard):
+   - Open the shortlisted job URL in the user's logged-in browser.
+   - Click `LAMAR` (`button[data-testid="apply-start"]`).
+   - Verify Step 1/5 shows the latest CV PDF.
+   - Read Step 2/5+ screening questions (e.g., industry experience radios, tech stack, notice period, salary, WFO readiness) and draft answers strictly from `profile.json` / user CV.
+   - **Pause for user confirmation** before answering uncertain commitments or clicking the final **Kirim Lamaran** / Submit button (and never bypass CAPTCHA).
+   - Fallback CLI shortcut (if applying manually without Browser MCP):
+     ```powershell
+     node glints_cli.mjs open <jobId> --start-apply
+     ```
+4. **Update status & prep notes:**
    ```powershell
    node glints_cli.mjs mark <jobId> applied --note "Applied via Glints web"
    ```
