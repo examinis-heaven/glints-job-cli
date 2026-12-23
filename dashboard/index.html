@@ -274,7 +274,18 @@
     <div id="view-jobs">
       <div class="tabs">
         <div class="tab-group" id="statusTabs"></div>
-        <input class="search-input" id="searchBox" placeholder="Cari posisi, perusahaan, kota..." oninput="renderJobs()" />
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <select id="sourceFilter" class="search-input" style="min-width:190px;" onchange="renderKpis(); renderTabs(); renderJobs();">
+            <option value="non-glints" selected>Sumber: API Saja (Non-Glints)</option>
+            <option value="all">Sumber: Semua (Termasuk Glints)</option>
+            <option value="jooble">Jooble (Indonesia)</option>
+            <option value="remotive">Remotive (Remote)</option>
+            <option value="remoteok">RemoteOK (Remote)</option>
+            <option value="arbeitnow">Arbeitnow (Remote)</option>
+            <option value="glints">Glints</option>
+          </select>
+          <input class="search-input" id="searchBox" placeholder="Cari posisi, perusahaan, kota..." oninput="renderJobs()" />
+        </div>
       </div>
       <div class="panel">
         <div class="table-wrap">
@@ -417,9 +428,20 @@
       renderPrep();
     }
 
+    function visibleBySource() {
+      const src = document.getElementById("sourceFilter")?.value || "non-glints";
+      return state.jobs.filter((j) => {
+        const jSrc = (j.source || "glints").toLowerCase();
+        if (src === "all") return true;
+        if (src === "non-glints") return jSrc !== "glints";
+        return jSrc === src;
+      });
+    }
+
     function renderKpis() {
-      const counts = { total: state.jobs.length, applied: 0, interview: 0, shortlisted: 0, offer: 0 };
-      for (const j of state.jobs) {
+      const srcJobs = visibleBySource();
+      const counts = { total: srcJobs.length, applied: 0, interview: 0, shortlisted: 0, offer: 0 };
+      for (const j of srcJobs) {
         if (counts[j.status] !== undefined) counts[j.status]++;
       }
       const items = [
@@ -433,10 +455,11 @@
     }
 
     function renderTabs() {
+      const srcJobs = visibleBySource();
       const order = ["all", "applied", "interview", "shortlisted", "offer", "new", "skipped"];
       document.getElementById("statusTabs").innerHTML = order
         .map((k) => {
-          const n = k === "all" ? state.jobs.length : state.jobs.filter((j) => j.status === k).length;
+          const n = k === "all" ? srcJobs.length : srcJobs.filter((j) => j.status === k).length;
           return `<button class="btn btn-sm ${activeFilter === k ? "active" : ""}" onclick="setFilter('${k}')">${STATUS_LABELS[k]} (${n})</button>`;
         })
         .join("");
@@ -450,9 +473,9 @@
 
     function renderJobs() {
       const q = (document.getElementById("searchBox").value || "").toLowerCase().trim();
-      const filtered = state.jobs
+      const filtered = visibleBySource()
         .filter((j) => (activeFilter === "all" ? true : j.status === activeFilter))
-        .filter((j) => !q || `${j.title} ${j.company} ${j.location} ${j.salaryRaw}`.toLowerCase().includes(q))
+        .filter((j) => !q || `${j.title} ${j.company} ${j.location} ${j.salaryRaw} ${j.source || "glints"}`.toLowerCase().includes(q))
         .sort((a, b) => (b.score || 0) - (a.score || 0));
 
       const tbody = document.getElementById("jobsTbody");
@@ -467,7 +490,7 @@
           <tr>
             <td>
               <div class="job-title">${esc(j.title)}</div>
-              <div class="job-sub">${esc(j.company || "-")} ${j.note ? `• <em>${esc(j.note)}</em>` : ""}</div>
+              <div class="job-sub"><span style="font-weight:600; color:#1E4D8C;">[${esc(j.source || "glints")}]</span> ${esc(j.company || "-")} ${j.note && j.note !== `[${j.source}]` ? `• <em>${esc(j.note)}</em>` : ""}</div>
             </td>
             <td style="white-space:nowrap;">${esc(j.salaryRaw || "-")}</td>
             <td>${esc(j.location || "-")}</td>
