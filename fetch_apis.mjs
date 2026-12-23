@@ -181,9 +181,10 @@ export async function runApiSearch(args = {}) {
   const profile = loadJson(PROFILE_JSON, {});
   const tracker = loadJson(TRACKER_JSON, { jobs: {} });
   const query = args.role || (profile.preferences?.target_roles || ["developer"])[0] || "developer";
-  const maxItems = Math.max(5, Number(args.limit || 25));
+  const rawMode = Boolean(args.raw || args.all);
+  const maxItems = rawMode ? 500 : Math.max(5, Number(args.limit || 25));
 
-  console.log(`\n[search-apis] Query utama: "${query}"`);
+  console.log(`\n[search-apis] Query utama: "${query}" | Mode tanpa filter: ${rawMode}`);
 
   const sources = [
     ["remotive", () => fetchRemotive(query)],
@@ -216,7 +217,7 @@ export async function runApiSearch(args = {}) {
     seenUrls.add(j.url);
 
     const { score, matched } = scoreGenericJob(j, profile);
-    if (score < 16) continue; // Keep only genuinely relevant matches
+    if (!rawMode && score < 16) continue; // Keep only relevant matches unless --raw/--all
 
     const id = `${j.source.slice(0, 2)}${shortHash(j.url)}`;
     const entry = {
