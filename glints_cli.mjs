@@ -1,9 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { startDashboardServer } from "./dashboard_server.mjs";
+import { runApiSearch } from "./fetch_apis.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROFILE_DIR = path.join(__dirname, ".browser_profile");
@@ -192,7 +194,7 @@ function scoreJob(job, profile) {
 function shortIdFromUrl(url) {
   const m = url.match(/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i);
   if (m) return m[1].slice(0, 8);
-  return Buffer.from(url).toString("base64url").slice(0, 8);
+  return crypto.createHash("sha256").update(String(url)).digest("hex").slice(0, 8);
 }
 
 function formatRupiah(val) {
@@ -1126,6 +1128,9 @@ async function main() {
     case "search-all":
       await cmdSearch({ ...args, all: true });
       break;
+    case "search-apis":
+      await runApiSearch(args);
+      break;
     case "tracker":
       cmdTracker(args);
       break;
@@ -1149,6 +1154,7 @@ Perintah:
   node glints_cli.mjs fill-bio [--auto-save]
   node glints_cli.mjs search [--role "Posisi"] [--min-salary 5000000] [--location "All Cities/Provinces"] [--remote] [--scrolls 3] [--limit 25]
   node glints_cli.mjs search-all [--remote] [--hide-unknown-salary]
+  node glints_cli.mjs search-apis [--role "Posisi"] [--limit 25]
   node glints_cli.mjs tracker [--status new|shortlisted|applied|skipped|interview]
   node glints_cli.mjs mark <id> <status> [--note "..."]
   node glints_cli.mjs open <id-atau-url> [--start-apply]
