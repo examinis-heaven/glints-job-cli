@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Search & Interview Dashboard</title>
+  <style>
+    :root {
+      --navy: #1B365D;
+      --navy-dark: #122645;
+      --slate: #2C3E50;
+      --muted: #5A6577;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --border: #DCE2EA;
+      --accent: #1E4D8C;
+      --green: #166534;
+      --green-bg: #DCFCE7;
+      --blue: #1D4ED8;
+      --blue-bg: #DBEAFE;
+      --amber: #92400E;
+      --amber-bg: #FEF3C7;
+      --red: #991B1B;
+      --red-bg: #FEE2E2;
+      --gray-bg: #EEF2F6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: #1F2937;
+      line-height: 1.45;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.2px; }
+    header .sub { font-size: 13px; color: #CBD5E1; margin-top: 2px; }
+    .container { max-width: 1240px; margin: 22px auto; padding: 0 20px 40px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--navy);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 600; }
+    .kpi .val { font-size: 26px; font-weight: 700; color: var(--navy); margin-top: 4px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tab-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--slate);
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { background: #F8FAFC; border-color: #BCC6D3; }
+    .btn.active, .btn-primary {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .btn-primary:hover { background: var(--navy-dark); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .search-input {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      min-width: 240px;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: #F8FAFC;
+      color: var(--slate);
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #EEF2F6;
+      vertical-align: middle;
+    }
+    tr:hover td { background: #FAFBFD; }
+    .job-title { font-weight: 700; color: var(--navy); }
+    .job-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .score-pill {
+      display: inline-block;
+      background: #EEF2FF;
+      color: #1E3A8A;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    select.status-select {
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      background: #fff;
+      cursor: pointer;
+    }
+    .badge-applied { background: var(--blue-bg); color: var(--blue); }
+    .badge-interview { background: var(--amber-bg); color: var(--amber); }
+    .badge-offer { background: var(--green-bg); color: var(--green); }
+    .badge-rejected, .badge-skipped { background: var(--red-bg); color: var(--red); }
+    .badge-shortlisted, .badge-new { background: var(--gray-bg); color: var(--slate); }
+
+    .prep-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 14px;
+      padding: 16px;
+    }
+    .prep-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .prep-card h3 { margin: 0; font-size: 14px; color: var(--navy); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .prep-card textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    .prep-footer { padding: 0 16px 16px; display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+    .modal-head {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .modal-head h2 { margin: 0; font-size: 17px; }
+    .modal-head .meta { font-size: 12.5px; color: #CBD5E1; margin-top: 4px; }
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--slate); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .field textarea { min-height: 95px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .modal-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #F8FAFC;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      z-index: 99;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .toast.show { display: block; }
+    .empty { text-align: center; padding: 36px; color: var(--muted); }
+    @media (max-width: 640px) { .row2 { grid-template-columns: 1fr; } .prep-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="candidateName">Job Search & Interview Dashboard</h1>
+      <div class="sub" id="candidateSub">Memuat data profil...</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.25);" onclick="switchView('jobs')">Daftar Lowongan</button>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.25);" onclick="switchView('prep')">Bank Teks Interview</button>
+      <button class="btn btn-sm" style="background:#fff; color:var(--navy);" onclick="loadAll()">Refresh</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="kpis" id="kpis"></div>
+
+    <!-- VIEW: JOBS -->
+    <div id="view-jobs">
+      <div class="tabs">
+        <div class="tab-group" id="statusTabs"></div>
+        <input class="search-input" id="searchBox" placeholder="Cari posisi, perusahaan, kota..." oninput="renderJobs()" />
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Posisi & Perusahaan</th>
+                <th>Gaji</th>
+                <th>Lokasi</th>
+                <th>Skor</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="jobsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: INTERVIEW PREP -->
+    <div id="view-prep" style="display:none;">
+      <div class="panel">
+        <div style="padding:14px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong style="color:var(--navy);">Bank Teks Persiapan Interview (Sesuai CV)</strong>
+            <div class="job-sub" id="prepMeta">Dapat diedit langsung oleh kamu atau AI melalui <code>interview_prep.json</code></div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="savePrepSections()">Simpan Semua Perubahan</button>
+        </div>
+        <div class="prep-grid" id="prepGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: JOB DETAIL & INTERVIEW SCRIPT -->
+  <div class="modal-backdrop" id="jobModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="mTitle">-</h2>
+          <div class="meta" id="mMeta">-</div>
+        </div>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.2); color:#fff; border:none;" onclick="closeModal()">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div class="row2">
+          <div class="field">
+            <label>Status Lamaran</label>
+            <select id="mStatus">
+              <option value="new">New</option>
+              <option value="shortlisted">Shortlisted</option>
+              <option value="applied">Applied</option>
+              <option value="interview">Interview</option>
+              <option value="offer">Offer</option>
+              <option value="rejected">Rejected</option>
+              <option value="skipped">Skipped</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Jadwal Interview (Opsional)</label>
+            <input id="mDate" type="text" placeholder="Contoh: Kamis, 10:00 WIB (Zoom)" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Detail & Riset Perusahaan</label>
+          <textarea id="mCompanyNotes" placeholder="Produk utama, budaya kerja, tech stack, catatan dari deskripsi lowongan..."></textarea>
+        </div>
+        <div class="field">
+          <label>Teks / Script Interview Khusus Posisi Ini (Sesuai CV)</label>
+          <textarea id="mScript" style="min-height:130px;" placeholder="Minta AI menyiapkan script jawaban khusus untuk perusahaan & posisi ini, atau tulis manual di sini..."></textarea>
+        </div>
+        <div class="field">
+          <label>Catatan Pribadi / Follow-up</label>
+          <input id="mNote" type="text" placeholder="Contoh: Sudah kirim lamaran via Glints, tunggu balasan HRD" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <a id="mLink" href="#" target="_blank" rel="noopener" class="btn btn-sm" style="text-decoration:none;">Buka Lowongan ↗</a>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" onclick="copyText(document.getElementById('mScript').value)">Salin Script</button>
+          <button class="btn btn-primary btn-sm" onclick="saveJobModal()">Simpan Detail</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STATUS_LABELS = {
+      all: "Semua",
+      applied: "Applied",
+      interview: "Interview",
+      shortlisted: "Shortlisted",
+      offer: "Offer",
+      new: "New",
+      rejected: "Rejected",
+      skipped: "Skipped",
+    };
+
+    let state = { profile: {}, jobs: [], interviewPrep: { sections: [] } };
+    let activeFilter = "all";
+    let editingJobId = null;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function copyText(txt) {
+      if (!txt) return toast("Belum ada teks untuk disalin");
+      navigator.clipboard.writeText(txt).then(() => toast("Teks berhasil disalin!"));
+    }
+
+    function switchView(name) {
+      document.getElementById("view-jobs").style.display = name === "jobs" ? "block" : "none";
+      document.getElementById("view-prep").style.display = name === "prep" ? "block" : "none";
+    }
+
+    async function loadAll() {
+      const res = await fetch("/api/data");
+      state = await res.json();
+      const p = state.profile || {};
+      document.getElementById("candidateName").textContent = `${p.name || "Kandidat"} — Job Tracker`;
+      document.getElementById("candidateSub").textContent = [p.headline, p.location, p.preferences?.min_salary_idr ? `Target min. Rp ${p.preferences.min_salary_idr.toLocaleString("id-ID")}` : ""].filter(Boolean).join("  •  ");
+      renderKpis();
+      renderTabs();
+      renderJobs();
+      renderPrep();
+    }
+
+    function renderKpis() {
+      const counts = { total: state.jobs.length, applied: 0, interview: 0, shortlisted: 0, offer: 0 };
+      for (const j of state.jobs) {
+        if (counts[j.status] !== undefined) counts[j.status]++;
+      }
+      const items = [
+        ["Total Lowongan", counts.total],
+        ["Applied", counts.applied],
+        ["Interview", counts.interview],
+        ["Shortlisted", counts.shortlisted],
+        ["Offer", counts.offer],
+      ];
+      document.getElementById("kpis").innerHTML = items.map(([l, v]) => `<div class="kpi"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join("");
+    }
+
+    function renderTabs() {
+      const order = ["all", "applied", "interview", "shortlisted", "offer", "new", "skipped"];
+      document.getElementById("statusTabs").innerHTML = order
+        .map((k) => {
+          const n = k === "all" ? state.jobs.length : state.jobs.filter((j) => j.status === k).length;
+          return `<button class="btn btn-sm ${activeFilter === k ? "active" : ""}" onclick="setFilter('${k}')">${STATUS_LABELS[k]} (${n})</button>`;
+        })
+        .join("");
+    }
+
+    function setFilter(f) {
+      activeFilter = f;
+      renderTabs();
+      renderJobs();
+    }
+
+    function renderJobs() {
+      const q = (document.getElementById("searchBox").value || "").toLowerCase().trim();
+      const filtered = state.jobs
+        .filter((j) => (activeFilter === "all" ? true : j.status === activeFilter))
+        .filter((j) => !q || `${j.title} ${j.company} ${j.location} ${j.salaryRaw}`.toLowerCase().includes(q))
+        .sort((a, b) => (b.score || 0) - (a.score || 0));
+
+      const tbody = document.getElementById("jobsTbody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">Tidak ada lowongan untuk filter ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map(
+          (j) => `
+          <tr>
+            <td>
+              <div class="job-title">${esc(j.title)}</div>
+              <div class="job-sub">${esc(j.company || "-")} ${j.note ? `• <em>${esc(j.note)}</em>` : ""}</div>
+            </td>
+            <td style="white-space:nowrap;">${esc(j.salaryRaw || "-")}</td>
+            <td>${esc(j.location || "-")}</td>
+            <td><span class="score-pill">${j.score ?? 0}</span></td>
+            <td>
+              <select class="status-select badge-${esc(j.status)}" onchange="quickStatus('${esc(j.id)}', this.value)">
+                ${["new", "shortlisted", "applied", "interview", "offer", "rejected", "skipped"]
+                  .map((st) => `<option value="${st}" ${j.status === st ? "selected" : ""}>${STATUS_LABELS[st]}</option>`)
+                  .join("")}
+              </select>
+            </td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-sm btn-primary" onclick="openModal('${esc(j.id)}')">Persiapan</button>
+              <a class="btn btn-sm" style="text-decoration:none;" href="${esc(j.url)}" target="_blank" rel="noopener">↗</a>
+            </td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    async function quickStatus(id, status) {
+      await fetch(`/api/jobs/${encodeURIComponent(id)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const job = state.jobs.find((j) => j.id === id);
+      if (job) job.status = status;
+      renderKpis();
+      renderTabs();
+      renderJobs();
+      toast(`Status diubah ke ${STATUS_LABELS[status] || status}`);
+    }
+
+    function openModal(id) {
+      const j = state.jobs.find((x) => x.id === id);
+      if (!j) return;
+      editingJobId = id;
+      document.getElementById("mTitle").textContent = j.title;
+      document.getElementById("mMeta").textContent = `${j.company || "-"}  •  ${j.salaryRaw || "-"}  •  ${j.location || "-"}`;
+      document.getElementById("mStatus").value = j.status || "new";
+      document.getElementById("mDate").value = j.interview_date || "";
+      document.getElementById("mCompanyNotes").value = j.company_notes || "";
+      document.getElementById("mScript").value = j.interview_script || "";
+      document.getElementById("mNote").value = j.note || "";
+      document.getElementById("mLink").href = j.url || "#";
+      document.getElementById("jobModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("jobModal").classList.remove("open");
+      editingJobId = null;
+    }
+
+    async function saveJobModal() {
+      if (!editingJobId) return;
+      const payload = {
+        status: document.getElementById("mStatus").value,
+        interview_date: document.getElementById("mDate").value,
+        company_notes: document.getElementById("mCompanyNotes").value,
+        interview_script: document.getElementById("mScript").value,
+        note: document.getElementById("mNote").value,
+      };
+      const res = await fetch(`/api/jobs/${encodeURIComponent(editingJobId)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const idx = state.jobs.findIndex((x) => x.id === editingJobId);
+        if (idx !== -1) state.jobs[idx] = data.job;
+        renderKpis();
+        renderTabs();
+        renderJobs();
+        toast("Detail & script interview tersimpan!");
+        closeModal();
+      }
+    }
+
+    function renderPrep() {
+      const secs = state.interviewPrep?.sections || [];
+      document.getElementById("prepGrid").innerHTML = secs
+        .map(
+          (s, i) => `
+          <div class="prep-card">
+            <h3>
+              <span>${esc(s.title)}</span>
+              <button class="btn btn-sm" onclick="copyText(document.getElementById('prep_${i}').value)">Salin</button>
+            </h3>
+            <textarea id="prep_${i}">${esc(s.content)}</textarea>
+          </div>`
+        )
+        .join("");
+    }
+
+    async function savePrepSections() {
+      const secs = (state.interviewPrep?.sections || []).map((s, i) => ({
+        ...s,
+        content: document.getElementById(`prep_${i}`).value,
+      }));
+      const res = await fetch("/api/interview-prep", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sections: secs }),
+      });
+      if (res.ok) {
+        state.interviewPrep.sections = secs;
+        toast("Bank teks interview tersimpan!");
+      }
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>

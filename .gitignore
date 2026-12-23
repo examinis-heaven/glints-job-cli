@@ -1,0 +1,8 @@
+node_modules/
+.browser_profile/
+reports/
+profile.json
+tracker.json
+interview_prep.json
+*.log
+.env

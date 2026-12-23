@@ -1,0 +1,16 @@
+{
+  "name": "glints-cli",
+  "version": "1.0.0",
+  "description": "Local browser-automation CLI for Glints profile audit, job search filtering, and application tracking (uses visible Chrome + manual login).",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "login": "node glints_cli.mjs login",
+    "audit": "node glints_cli.mjs audit",
+    "search": "node glints_cli.mjs search",
+    "tracker": "node glints_cli.mjs tracker"
+  },
+  "dependencies": {
+    "playwright-core": "^1.52.0"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "updatedAt": "",
+  "note": "Template generik bank jawaban interview. Minta AI mengisi file interview_prep.json sesuai profile.json dan CV kamu.",
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Perkenalan Diri (Tell Me About Yourself)",
+      "content": "Perkenalkan nama, latar belakang pendidikan/profesi, pengalaman utama beserta 1-2 pencapaian terukur, dan alasan tertarik pada posisi yang dilamar."
+    },
+    {
+      "id": "project",
+      "title": "Pengalaman / Proyek Andalan",
+      "content": "Gunakan metode STAR (Situation, Task, Action, Result) untuk menjelaskan masalah yang dihadapi, tindakan yang kamu lakukan, dan hasil angka nyatanya."
+    },
+    {
+      "id": "salary",
+      "title": "Ekspektasi Gaji",
+      "content": "Sebutkan kisaran gaji sesuai target pada profile.json dan sampaikan kesiapan berdiskusi sesuai ruang lingkup tanggung jawab serta benefit."
+    },
+    {
+      "id": "strength_weakness",
+      "title": "Kelebihan & Area Pengembangan",
+      "content": "Pilih 2 kelebihan yang relevan dengan posisi + contoh nyata, dan 1 area pengembangan yang sedang aktif kamu perbaiki."
+    },
+    {
+      "id": "questions",
+      "title": "Pertanyaan untuk Pewawancara / HRD",
+      "content": "1. Seperti apa target utama untuk posisi ini dalam 90 hari pertama?\n2. Bagaimana alur kerja tim dan indikator keberhasilan perannya?\n3. Apa tahapan rekrutmen selanjutnya setelah interview ini?"
+    }
+  ]
+}

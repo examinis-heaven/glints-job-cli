@@ -1,0 +1,78 @@
+{
+  "name": "Nama Lengkap Kamu",
+  "headline": "Profesi / Posisi Utama Kamu",
+  "location": "Kota, Provinsi",
+  "phone": "08xxxxxxxxxx",
+  "email": "email@domain.com",
+  "cv_path": "C:\\path\\to\\CV_Kamu.pdf",
+  "links": {
+    "portfolio": "https://portofolio-kamu.com",
+    "linkedin": "https://linkedin.com/in/username-kamu",
+    "github_personal": ""
+  },
+  "bio": "Ringkasan profesional singkat sesuai CV kamu (maksimal ~500 karakter).",
+  "experiences": [
+    {
+      "title": "Posisi / Jabatan",
+      "company": "Nama Perusahaan",
+      "start": "Bulan Tahun",
+      "end": "Bulan Tahun",
+      "bullets": [
+        "Pencapaian utama 1 dengan angka/dampak terukur.",
+        "Pencapaian utama 2."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "school": "Nama Universitas / Sekolah",
+      "degree": "S1 / D3 / SMA",
+      "major": "Jurusan",
+      "start": "Bulan Tahun",
+      "end": "Bulan Tahun",
+      "gpa": "3.50 / 4.00",
+      "description": "Ringkasan pendidikan, IPK, skripsi/tugas akhir, atau prestasi."
+    }
+  ],
+  "skills": [
+    "Skill 1",
+    "Skill 2",
+    "Skill 3"
+  ],
+  "certifications": [
+    {
+      "name": "Nama Sertifikat",
+      "issuer": "Lembaga Penerbit",
+      "issued": "Bulan Tahun",
+      "valid_until": "",
+      "credential_id": "NO-SERTIFIKAT",
+      "file": ""
+    }
+  ],
+  "preferences": {
+    "min_salary_idr": 5000000,
+    "target_roles": [
+      "Nama Posisi 1",
+      "Nama Posisi 2"
+    ],
+    "location": "All Cities/Provinces",
+    "allowed_regions": [
+      "jawa",
+      "jakarta",
+      "surabaya",
+      "bandung",
+      "semarang",
+      "yogyakarta",
+      "banten"
+    ],
+    "remote_ok": true,
+    "remote_only": false,
+    "include_hidden_salary": true,
+    "scrolls": 3,
+    "max_shortlist": 25,
+    "exclude_keywords": [
+      "kata_yang_ingin_dikecualikan_1",
+      "kata_yang_ingin_dikecualikan_2"
+    ]
+  }
+}
